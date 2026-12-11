@@ -1,4 +1,4 @@
-# Victor Anyadiegwu — Full-Stack & AI Engineer Portfolio
+# Victor Anyadiegwu's Full-Stack & AI Engineering Portfolio
 
 A modern, responsive portfolio presenting my work across **full-stack software engineering**, **applied AI**, and **Internet of Things (IoT)** systems.
 
@@ -58,7 +58,7 @@ portfolio/
 │   └── portfolio-data.ts
 ├── public/
 │   ├── documents/
-│   │   └── victor-anyadiegwu-resume.pdf
+│   │   └── Victor_Anyadiegwu_Resume.pdf
 │   └── images/
 │       ├── bank-ai-assistant.webp
 │       ├── lms.webp
@@ -191,7 +191,7 @@ pnpm start
 
 ## Contact
 
-**Victor Anyadiegwu** — Full-Stack & AI Engineer
+**Victor Anyadiegwu**, Full-Stack & AI Engineer
 
 - **Email:** [victoranyadiegwu610@gmail.com](mailto:victoranyadiegwu610@gmail.com)
 - **Phone:** [(+234) 810 268 0872](tel:+2348102680872)

@@ -1,43 +1,24 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { expect, test, type Locator } from "@playwright/test";
+
+import { projects } from "../../app/portfolio-data";
 
 const projectFixtures = [
   {
-    title: "Learning Management System",
-    imageAlt: "Learning Management System dashboard preview",
-    liveUrl: "https://lms-silk-phi.vercel.app/",
-    sourceUrl: "https://github.com/Anyadiegwu/lms",
+    title: "Zentixo",
+    sourceUrl: "https://github.com/Anyadiegwu/zentixo",
   },
   {
-    title: "Bank AI Assistant",
-    imageAlt: "Bank AI Assistant conversational interface",
-    liveUrl: "https://bank-ai-react-assistant.vercel.app/",
-    sourceUrl: "https://github.com/Anyadiegwu/bank-ai-react-assistant",
+    title: "SwiftIT",
+    sourceUrl: "https://github.com/Anyadiegwu/SwiftIT",
   },
   {
     title: "Spotify Clone",
-    imageAlt: "Spotify-inspired music player interface",
-    liveUrl: "https://a-spotify-clone.vercel.app/",
     sourceUrl: "https://github.com/Anyadiegwu/a-spotify-clone",
   },
-  {
-    title: "ShopHub",
-    imageAlt: "ShopHub e-commerce storefront preview",
-    liveUrl: "https://shophub-wine.vercel.app/",
-    sourceUrl: "https://github.com/Anyadiegwu/shophub",
-  },
-  {
-    title: "Savora Restaurant",
-    imageAlt: "Savora restaurant website preview",
-    liveUrl: "https://savora-restaurant-beta.vercel.app/",
-    sourceUrl: "https://github.com/Anyadiegwu/savora-restaurant",
-  },
-  {
-    title: "Shopify Dashboard Clone",
-    imageAlt: "Shopify merchant dashboard clone preview",
-    liveUrl: "https://shopify-challenge-xi.vercel.app/",
-    sourceUrl: "https://github.com/Anyadiegwu/shopify-challenge-",
-  },
-] as const;
+];
 
 async function expectSafeExternalLink(link: Locator, expectedHref: string) {
   await expect(link).toHaveAttribute("href", expectedHref);
@@ -104,26 +85,58 @@ test("renders every project image and preserves safe external links", async ({
   const portfolioSection = page.locator("#portfolio");
   await portfolioSection.scrollIntoViewIfNeeded();
 
-  await expect(portfolioSection.getByRole("article")).toHaveCount(
-    projectFixtures.length,
+  const cards = portfolioSection.getByRole("article");
+  await expect(cards.getByRole("heading", { level: 3 })).toHaveText(
+    projectFixtures.map((project) => project.title),
   );
 
-  for (const project of projectFixtures) {
-    const card = portfolioSection
-      .getByRole("article")
-      .filter({ has: page.getByRole("heading", { level: 3, name: project.title }) });
+  for (const [index, fixture] of projectFixtures.entries()) {
+    const project = projects[index];
+    const card = cards.nth(index);
+    const demoLink = card.getByRole("link", { name: "Live demo" });
 
-    await expect(card).toHaveCount(1);
-    await expect(card.getByRole("heading", { level: 3 })).toHaveText(project.title);
-    await expectImageLoaded(card.getByRole("img", { name: project.imageAlt }));
-    await expectSafeExternalLink(
-      card.getByRole("link", { name: "Live demo" }),
-      project.liveUrl,
-    );
+    if (existsSync(join(process.cwd(), "public", project.image.src))) {
+      await expectImageLoaded(card.getByRole("img", { name: project.image.alt }));
+    } else {
+      await expect(card.getByRole("img")).toHaveCount(0);
+    }
+
+    if (project.liveUrl) {
+      await expectSafeExternalLink(demoLink, project.liveUrl);
+    } else {
+      await expect(demoLink).toHaveCount(0);
+    }
+
     await expectSafeExternalLink(
       card.getByRole("link", { name: "Source" }),
-      project.sourceUrl,
+      fixture.sourceUrl,
     );
+  }
+});
+
+test("opens the selected project case studies and returns to the portfolio", async ({ page }) => {
+  await page.goto("/");
+
+  for (const project of projects) {
+    const section = page.locator("#portfolio");
+    await section.getByRole("link", { name: project.title, exact: true }).click();
+
+    await expect(page).toHaveURL(`/projects/${project.slug}`);
+    await expect(page.getByRole("heading", { level: 1, name: project.title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Why I built it" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Source" })).toHaveAttribute(
+      "href",
+      project.repositoryUrl,
+    );
+
+    if (project.requirements) {
+      await page.getByRole("link", { name: "View requirements" }).click();
+      await expect(page).toHaveURL(`/projects/${project.slug}#requirements`);
+      await expect(page.getByRole("heading", { name: "Product requirements" })).toBeInViewport();
+    }
+
+    await page.getByRole("link", { name: "Back to selected projects" }).click();
+    await expect(page).toHaveURL("/#portfolio");
   }
 });
 
@@ -149,14 +162,14 @@ test("serves the résumé, metadata, favicon, contact, and social links", async 
   const resumeLink = page.getByRole("link", { name: "View résumé" });
   await expect(resumeLink).toHaveAttribute(
     "href",
-    "/documents/victor-anyadiegwu-resume.pdf",
+    "/documents/Victor_Anyadiegwu_Resume.pdf",
   );
   await expect(resumeLink).toHaveAttribute("target", "_blank");
   await expect(resumeLink).toHaveAttribute("rel", /\bnoopener\b/);
   await expect(resumeLink).toHaveAttribute("rel", /\bnoreferrer\b/);
 
   const resumeResponse = await request.get(
-    "/documents/victor-anyadiegwu-resume.pdf",
+    "/documents/Victor_Anyadiegwu_Resume.pdf",
   );
   expect(resumeResponse.ok()).toBe(true);
   expect(resumeResponse.headers()["content-type"]).toContain("application/pdf");

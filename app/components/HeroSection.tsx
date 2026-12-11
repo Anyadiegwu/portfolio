@@ -51,7 +51,7 @@ export function HeroSection() {
               <ArrowDown aria-hidden="true" size={17} />
             </SectionScrollButton>
             <a
-              href="/documents/victor-anyadiegwu-resume.pdf"
+              href="/documents/Victor_Anyadiegwu_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/70 px-6 py-3.5 text-sm font-bold text-slate-800 backdrop-blur transition hover:-translate-y-0.5 hover:border-violet-400 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:border-violet-300 dark:hover:text-violet-200"

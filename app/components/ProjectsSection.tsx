@@ -12,7 +12,7 @@ export function ProjectsSection() {
         <SectionHeading
           eyebrow="Selected projects"
           title="Products designed to solve, teach, automate, and delight."
-          description="A selection of full-stack, AI-assisted, and frontend products—each shaped around a concrete user experience."
+          description="A selection of full-stack, AI-assisted, and frontend products. Each is shaped around a concrete user experience."
           centered
         />
 
